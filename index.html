@@ -1,0 +1,738 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Plumber Ad Fraud Dashboard</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #070b16;
+        --bg-2: #10192e;
+        --panel: rgba(10, 16, 33, 0.88);
+        --panel-2: rgba(15, 25, 48, 0.9);
+        --line: rgba(255, 255, 255, 0.08);
+        --text: #eef3ff;
+        --muted: #a2b0d8;
+        --accent: #7c8cff;
+        --accent-2: #45d483;
+        --accent-3: #ffb84d;
+        --danger: #ff6b7a;
+        --shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: var(--text);
+        background:
+          radial-gradient(circle at top left, rgba(124, 140, 255, 0.22), transparent 30%),
+          radial-gradient(circle at top right, rgba(69, 212, 131, 0.12), transparent 26%),
+          radial-gradient(circle at bottom, rgba(255, 184, 77, 0.08), transparent 24%),
+          linear-gradient(180deg, #060912 0%, var(--bg) 100%);
+      }
+      a { color: inherit; }
+      .page {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 28px 20px 56px;
+      }
+      .nav {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 0 22px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-weight: 800;
+        letter-spacing: 0.2px;
+      }
+      .brand-mark {
+        width: 44px;
+        height: 44px;
+        border-radius: 14px;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(145deg, rgba(124, 140, 255, 0.2), rgba(69, 212, 131, 0.18));
+        border: 1px solid var(--line);
+        box-shadow: var(--shadow);
+        font-size: 20px;
+      }
+      .nav-links {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .pill {
+        padding: 10px 14px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: rgba(255,255,255,0.03);
+        color: var(--muted);
+        text-decoration: none;
+        font-size: 14px;
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: 1.25fr 0.75fr;
+        gap: 20px;
+        align-items: stretch;
+        margin-top: 8px;
+      }
+      .panel {
+        border: 1px solid var(--line);
+        border-radius: 26px;
+        background: var(--panel);
+        backdrop-filter: blur(14px);
+        box-shadow: var(--shadow);
+      }
+      .hero-main {
+        padding: 34px;
+        position: relative;
+        overflow: hidden;
+      }
+      .hero-main::after {
+        content: '';
+        position: absolute;
+        inset: auto -30px -70px auto;
+        width: 240px;
+        height: 240px;
+        background: radial-gradient(circle, rgba(124, 140, 255, 0.28), transparent 65%);
+        filter: blur(10px);
+        pointer-events: none;
+      }
+      .eyebrow {
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+        font-size: 13px;
+        padding: 8px 12px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: #dfe5ff;
+        background: rgba(255,255,255,0.03);
+      }
+      h1 {
+        margin: 18px 0 12px;
+        font-size: clamp(38px, 6vw, 72px);
+        line-height: 0.95;
+        max-width: 11ch;
+      }
+      .hero-copy {
+        max-width: 58ch;
+        color: var(--muted);
+        font-size: 17px;
+        line-height: 1.7;
+        margin: 0 0 22px;
+      }
+      .cta-row {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 14px 18px;
+        border-radius: 16px;
+        border: 1px solid transparent;
+        text-decoration: none;
+        font-weight: 700;
+        transition: transform 0.15s ease, opacity 0.15s ease;
+      }
+      .btn:hover { transform: translateY(-1px); }
+      .btn.primary {
+        background: linear-gradient(135deg, var(--accent), #5479ff);
+        color: white;
+      }
+      .btn.secondary {
+        background: rgba(255,255,255,0.04);
+        border-color: var(--line);
+        color: var(--text);
+      }
+      .hero-side {
+        padding: 22px;
+        display: grid;
+        gap: 14px;
+      }
+      .mini-card {
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        background: rgba(255,255,255,0.03);
+        padding: 18px;
+      }
+      .mini-card strong { display: block; font-size: 28px; margin-top: 8px; }
+      .mini-card span { color: var(--muted); font-size: 13px; }
+      .section {
+        margin-top: 20px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+      }
+      .card {
+        padding: 22px;
+        background: var(--panel-2);
+        border-radius: 24px;
+        border: 1px solid var(--line);
+        box-shadow: var(--shadow);
+      }
+      h2 {
+        margin: 0 0 10px;
+        font-size: 22px;
+      }
+      .muted { color: var(--muted); line-height: 1.6; }
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+      }
+      .metric {
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 16px;
+        background: rgba(255,255,255,0.03);
+      }
+      .metric .label { color: var(--muted); font-size: 13px; }
+      .metric .value { font-size: 28px; font-weight: 800; margin-top: 10px; }
+      .metric .sub { color: var(--muted); font-size: 13px; margin-top: 6px; }
+      .chart {
+        display: grid;
+        gap: 14px;
+      }
+      .bar-item { display: grid; gap: 8px; }
+      .bar-top { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+      .bar {
+        height: 11px;
+        border-radius: 999px;
+        background: rgba(255,255,255,0.08);
+        overflow: hidden;
+      }
+      .bar > span {
+        display: block;
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, var(--accent-2), var(--accent));
+      }
+      .bar.danger > span { background: linear-gradient(90deg, var(--accent-3), var(--danger)); }
+      .dashboard {
+        margin-top: 20px;
+        display: grid;
+        gap: 20px;
+      }
+      .dashboard-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+        align-items: end;
+      }
+      .dashboard-head h2 { margin-bottom: 6px; }
+      .controls {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      input, select, textarea, button {
+        font: inherit;
+        color: var(--text);
+      }
+      input, select, textarea {
+        border: 1px solid var(--line);
+        background: rgba(255,255,255,0.04);
+        border-radius: 14px;
+        padding: 12px 14px;
+      }
+      button {
+        cursor: pointer;
+        border: 0;
+        border-radius: 14px;
+        padding: 12px 16px;
+        font-weight: 800;
+      }
+      .btn-sm { padding: 10px 14px; }
+      .btn-ghost {
+        background: rgba(255,255,255,0.05);
+        border: 1px solid var(--line);
+      }
+      .btn-accent {
+        background: linear-gradient(135deg, var(--accent), #4e74ff);
+        color: #fff;
+      }
+      .snippet-box {
+        display: grid;
+        gap: 12px;
+      }
+      textarea {
+        width: 100%;
+        min-height: 250px;
+        resize: vertical;
+      }
+      .table-wrap {
+        overflow: auto;
+        border-radius: 18px;
+        border: 1px solid var(--line);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 760px;
+        background: rgba(255,255,255,0.02);
+      }
+      th, td {
+        text-align: left;
+        padding: 14px 14px;
+        border-bottom: 1px solid var(--line);
+        font-size: 14px;
+        vertical-align: top;
+      }
+      th { color: #dfe5ff; background: rgba(255,255,255,0.03); }
+      .kpi-strip {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+      }
+      .daily-chart {
+        display: grid;
+        gap: 12px;
+        margin-top: 18px;
+      }
+      .day-grid {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .day-item {
+        border-radius: 18px;
+        border: 1px solid var(--line);
+        background: rgba(255,255,255,0.03);
+        padding: 14px 10px;
+        text-align: center;
+      }
+      .day-item .day-label { font-size: 12px; color: var(--muted); }
+      .day-item .day-value { font-size: 22px; font-weight: 900; margin-top: 8px; }
+      .day-item .day-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+      .kpi {
+        padding: 18px;
+        border-radius: 20px;
+        background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+        border: 1px solid var(--line);
+      }
+      .kpi .label { color: var(--muted); font-size: 13px; }
+      .kpi .value { font-size: 30px; font-weight: 900; margin-top: 10px; }
+      .small { font-size: 13px; }
+      .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+      .chip {
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: rgba(255,255,255,0.04);
+        border: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .footer {
+        margin-top: 20px;
+        padding: 20px;
+        border-radius: 22px;
+        border: 1px solid var(--line);
+        background: rgba(255,255,255,0.03);
+      }
+      .hidden { display: none; }
+      @media (max-width: 980px) {
+        .hero, .section, .kpi-strip, .grid-3 { grid-template-columns: 1fr; }
+        h1 { max-width: 100%; }
+      }
+      @media (max-width: 720px) {
+        .page { padding: 16px 14px 44px; }
+        .hero-main, .card, .hero-side { padding: 18px; }
+        .nav { flex-direction: column; align-items: start; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <header class="nav">
+        <div class="brand">
+          <div class="brand-mark">🛠️</div>
+          <div>
+            <div>Plumber Ad Fraud Dashboard</div>
+            <div class="small muted">Track leads, calls, and suspicious ad traffic</div>
+          </div>
+        </div>
+        <nav class="nav-links">
+          <a class="pill" href="#dashboard">Dashboard</a>
+          <a class="pill" href="#snippet">Tracking Snippet</a>
+          <a class="pill" href="#setup">Setup</a>
+        </nav>
+      </header>
+
+      <section class="hero">
+        <div class="panel hero-main">
+          <div class="eyebrow">Google Ads defense • Lead quality tracking • Privacy-safe</div>
+          <h1>See which clicks become real plumbing leads.</h1>
+          <p class="hero-copy">
+            This dashboard helps you understand where ad spend is going by tracking calls, form submissions, device mix,
+            referrers, and suspicious patterns — without storing raw IP addresses.
+          </p>
+          <div class="cta-row">
+            <a class="btn primary" href="#dashboard">Open dashboard</a>
+            <a class="btn secondary" href="#setup">See setup steps</a>
+          </div>
+        </div>
+        <aside class="panel hero-side">
+          <div class="mini-card">
+            <span>Calls tracked</span>
+            <strong id="heroCalls">—</strong>
+          </div>
+          <div class="mini-card">
+            <span>Forms tracked</span>
+            <strong id="heroForms">—</strong>
+          </div>
+          <div class="mini-card">
+            <span>Suspicious signals</span>
+            <strong id="heroSuspicious">—</strong>
+          </div>
+        </aside>
+      </section>
+
+      <section class="section">
+        <div class="card">
+          <h2>What this helps you see</h2>
+          <div class="grid-3">
+            <div class="metric">
+              <div class="label">Lead quality</div>
+              <div class="value" id="leadQuality">—</div>
+              <div class="sub">Calls and form submissions per pageview</div>
+            </div>
+            <div class="metric">
+              <div class="label">Unique browsers</div>
+              <div class="value" id="uniqueBrowsers">—</div>
+              <div class="sub">Anonymous browser count over 30 days</div>
+            </div>
+            <div class="metric">
+              <div class="label">Conversion rate</div>
+              <div class="value" id="conversionRate">—</div>
+              <div class="sub">Signals that clicks are turning into leads</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card chart">
+          <h2>Traffic quality signals</h2>
+          <div id="signalBars"></div>
+        </div>
+      </section>
+
+      <section id="dashboard" class="dashboard">
+        <div class="panel card">
+          <div class="dashboard-head">
+            <div>
+              <h2>Live dashboard</h2>
+              <p class="muted">Enter your admin token to load stats from the Vercel API.</p>
+            </div>
+            <div class="controls">
+              <input id="adminToken" type="password" placeholder="ADMIN_TOKEN" />
+              <button class="btn-accent btn-sm" id="loadStats">Load stats</button>
+              <button class="btn-ghost btn-sm" id="refreshStats">Refresh</button>
+            </div>
+          </div>
+          <div class="chips" style="margin-top:14px;">
+            <span class="chip">calls</span>
+            <span class="chip">forms</span>
+            <span class="chip">direction clicks</span>
+            <span class="chip">device mix</span>
+            <span class="chip">referrers</span>
+            <span class="chip">campaigns</span>
+          </div>
+          <div class="kpi-strip" style="margin-top:18px;">
+            <div class="kpi"><div class="label">Pageviews</div><div class="value" id="pageviews">—</div></div>
+            <div class="kpi"><div class="label">Conversions</div><div class="value" id="conversions">—</div></div>
+            <div class="kpi"><div class="label">Unique browsers</div><div class="value" id="dashboardUnique">—</div></div>
+            <div class="kpi"><div class="label">Suspicious signals</div><div class="value" id="dashboardSuspicious">—</div></div>
+          </div>
+          <div class="daily-chart">
+            <div class="muted small">Last 7 days</div>
+            <div class="day-grid" id="dailySignals"></div>
+          </div>
+          <p class="muted" id="status" style="margin-top:14px;">Waiting for your token.</p>
+        </div>
+
+        <div class="section">
+          <div class="card chart">
+            <h2>Top pages</h2>
+            <div id="topPages"></div>
+          </div>
+          <div class="card chart">
+            <h2>Top referrers</h2>
+            <div id="topReferrers"></div>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="card chart">
+            <h2>Top campaigns</h2>
+            <div id="topCampaigns"></div>
+          </div>
+          <div class="card chart">
+            <h2>Top devices</h2>
+            <div id="topDevices"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Recent conversions and suspicious traffic</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Type</th>
+                  <th>Page</th>
+                  <th>Referrer</th>
+                  <th>Campaign</th>
+                  <th>Device</th>
+                </tr>
+              </thead>
+              <tbody id="recentEvents"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="snippet" class="section">
+        <div class="card snippet-box">
+          <h2>Tracking snippet</h2>
+          <p class="muted">Paste this into your website to track page views and lead actions.</p>
+          <textarea id="snippetBox" readonly></textarea>
+          <div class="controls">
+            <button class="btn-accent" id="copySnippet">Copy snippet</button>
+            <button class="btn-ghost" id="regenSnippet">Regenerate</button>
+          </div>
+        </div>
+
+        <div id="setup" class="card">
+          <h2>Setup</h2>
+          <div class="muted">
+            <ol>
+              <li>Deploy this project to Vercel.</li>
+              <li>Add <code>UPSTASH_REDIS_REST_URL</code>, <code>UPSTASH_REDIS_REST_TOKEN</code>, and <code>ADMIN_TOKEN</code> in Vercel environment variables.</li>
+              <li>Create a Google Ads conversion event for calls and forms.</li>
+              <li>Install the snippet on your website.</li>
+              <li>Open this dashboard and load stats with your admin token.</li>
+            </ol>
+          </div>
+          <div class="footer">
+            <strong>Privacy note</strong>
+            <p class="muted" style="margin-bottom:0;">
+              This dashboard is built to help you measure quality, not to identify individual visitors.
+              It avoids raw IP collection and focuses on call and form outcomes.
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      const apiBase = location.origin;
+      const snippetBox = document.getElementById('snippetBox');
+      const adminTokenEl = document.getElementById('adminToken');
+      const statusEl = document.getElementById('status');
+      const signalBarsEl = document.getElementById('signalBars');
+      const heroCallsEl = document.getElementById('heroCalls');
+      const heroFormsEl = document.getElementById('heroForms');
+      const heroSuspiciousEl = document.getElementById('heroSuspicious');
+      const pageviewsEl = document.getElementById('pageviews');
+      const conversionsEl = document.getElementById('conversions');
+      const uniqueBrowsersEl = document.getElementById('uniqueBrowsers');
+      const conversionRateEl = document.getElementById('conversionRate');
+      const leadQualityEl = document.getElementById('leadQuality');
+      const dashboardUniqueEl = document.getElementById('dashboardUnique');
+      const dashboardSuspiciousEl = document.getElementById('dashboardSuspicious');
+      const recentEventsEl = document.getElementById('recentEvents');
+      const topPagesEl = document.getElementById('topPages');
+      const topReferrersEl = document.getElementById('topReferrers');
+      const topCampaignsEl = document.getElementById('topCampaigns');
+      const topDevicesEl = document.getElementById('topDevices');
+      const dailySignalsEl = document.getElementById('dailySignals');
+
+      function escapeHtml(value) {
+        return String(value ?? '')
+          .replaceAll('&', '&amp;')
+          .replaceAll('<', '&lt;')
+          .replaceAll('>', '&gt;')
+          .replaceAll('"', '&quot;')
+          .replaceAll("'", '&#39;');
+      }
+
+      function renderBars(target, items, danger = false) {
+        if (!items || items.length === 0) {
+          target.innerHTML = '<p class="muted">No data yet.</p>';
+          return;
+        }
+        const max = Math.max(...items.map((item) => item.count), 1);
+        target.innerHTML = items.map((item) => `
+          <div class="bar-item">
+            <div class="bar-top"><span>${escapeHtml(item.label)}</span><strong>${item.count}</strong></div>
+            <div class="bar ${danger ? 'danger' : ''}"><span style="width:${Math.max(5, Math.round((item.count / max) * 100))}%"></span></div>
+          </div>
+        `).join('');
+      }
+
+      function renderDailySignals(items) {
+        if (!items || items.length === 0) {
+          dailySignalsEl.innerHTML = '<p class="muted">No data yet.</p>';
+          return;
+        }
+        const max = Math.max(...items.map((item) => Math.max(item.views, item.leads)), 1);
+        dailySignalsEl.innerHTML = items.map((item) => `
+          <div class="day-item">
+            <div class="day-label">${escapeHtml(item.label)}</div>
+            <div class="day-value">${item.views}</div>
+            <div class="day-sub">${item.leads} leads</div>
+            <div class="bar" style="margin-top:10px;"><span style="width:${Math.max(8, Math.round((item.views / max) * 100))}%"></span></div>
+          </div>
+        `).join('');
+      }
+
+      function buildSnippet() {
+        const code = String.raw`<script>
+(function () {
+  const endpoint = ${JSON.stringify(`${apiBase}/api/track`)};
+  const visitorKey = 'plumber_visitor_id';
+  const visitorId = localStorage.getItem(visitorKey) || (() => {
+    const id = crypto.randomUUID();
+    localStorage.setItem(visitorKey, id);
+    return id;
+  })();
+  const params = new URLSearchParams(location.search);
+  const payload = {
+    eventType: 'pageview',
+    visitorId,
+    path: location.pathname + location.search,
+    pageTitle: document.title || '',
+    referrer: document.referrer || '',
+    deviceType: /Mobi|Android/i.test(navigator.userAgent) ? 'mobile' : 'desktop',
+    language: navigator.language || '',
+    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || '',
+    viewportWidth: window.innerWidth,
+    viewportHeight: window.innerHeight,
+    screenWidth: window.screen.width,
+    screenHeight: window.screen.height,
+    gclid: params.get('gclid') || '',
+    utm_source: params.get('utm_source') || '',
+    utm_medium: params.get('utm_medium') || '',
+    utm_campaign: params.get('utm_campaign') || '',
+    landingUrl: location.href
+  };
+  const body = JSON.stringify(payload);
+  if (navigator.sendBeacon) {
+    navigator.sendBeacon(endpoint, new Blob([body], { type: 'text/plain' }));
+  } else {
+    fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body,
+      keepalive: true,
+      mode: 'cors'
+    }).catch(() => {});
+  }
+})();
+<\/script>`;
+        snippetBox.value = code;
+      }
+
+      function updateSummary(data) {
+        const calls = data.recentConversions.filter((event) => event.eventType === 'call_click').length;
+        const forms = data.recentConversions.filter((event) => event.eventType === 'form_submit').length;
+        heroCallsEl.textContent = calls.toLocaleString();
+        heroFormsEl.textContent = forms.toLocaleString();
+        heroSuspiciousEl.textContent = data.summary.suspiciousSignals.toLocaleString();
+        pageviewsEl.textContent = data.summary.pageviews.toLocaleString();
+        conversionsEl.textContent = data.summary.conversionCount.toLocaleString();
+        uniqueBrowsersEl.textContent = data.summary.uniqueBrowsers.toLocaleString();
+        dashboardUniqueEl.textContent = data.summary.uniqueBrowsers.toLocaleString();
+        dashboardSuspiciousEl.textContent = data.summary.suspiciousSignals.toLocaleString();
+        leadQualityEl.textContent = `${data.summary.leadQualityRate.toFixed(1)}%`;
+        conversionRateEl.textContent = `${data.summary.leadQualityRate.toFixed(1)}%`;
+        renderBars(signalBarsEl, [
+          { label: 'Calls', count: calls },
+          { label: 'Forms', count: forms },
+          { label: 'Suspicious', count: data.summary.suspiciousSignals }
+        ], true);
+        renderBars(topPagesEl, data.topPages);
+        renderBars(topReferrersEl, data.topReferrers);
+        renderBars(topCampaignsEl, data.topCampaigns);
+        renderBars(topDevicesEl, data.topDevices);
+        renderDailySignals(data.dailySignals);
+        recentEventsEl.innerHTML = (data.recentEvents || []).slice(0, 25).map((event) => `
+          <tr>
+            <td>${escapeHtml(new Date(event.createdAt).toLocaleString())}</td>
+            <td>${escapeHtml(event.eventType || '')}</td>
+            <td>${escapeHtml(event.pagePath || '')}</td>
+            <td>${escapeHtml(event.referrerHost || 'Direct')}</td>
+            <td>${escapeHtml(event.campaign || 'Direct')}</td>
+            <td>${escapeHtml(event.deviceType || '')}</td>
+          </tr>
+        `).join('') || '<tr><td colspan="6" class="muted">No recent events yet.</td></tr>';
+      }
+
+      async function loadStats() {
+        const token = adminTokenEl.value.trim();
+        if (!token) {
+          statusEl.textContent = 'Enter your admin token first.';
+          return;
+        }
+        statusEl.textContent = 'Loading stats...';
+        localStorage.setItem('plumber_admin_token', token);
+        const response = await fetch(`${apiBase}/api/stats`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            Accept: 'application/json'
+          }
+        });
+        if (!response.ok) {
+          statusEl.textContent = `Stats request failed (${response.status}).`;
+          throw new Error(await response.text());
+        }
+        const data = await response.json();
+        updateSummary(data);
+        statusEl.textContent = `Loaded ${data.recentEvents.length} recent records.`;
+      }
+
+      document.getElementById('copySnippet').addEventListener('click', async () => {
+        await navigator.clipboard.writeText(snippetBox.value);
+        statusEl.textContent = 'Snippet copied.';
+      });
+
+      document.getElementById('regenSnippet').addEventListener('click', () => {
+        buildSnippet();
+        statusEl.textContent = 'Snippet refreshed.';
+      });
+
+      document.getElementById('loadStats').addEventListener('click', () => {
+        loadStats().catch((error) => {
+          console.error(error);
+          statusEl.textContent = 'Could not load stats.';
+        });
+      });
+
+      document.getElementById('refreshStats').addEventListener('click', () => {
+        loadStats().catch((error) => {
+          console.error(error);
+          statusEl.textContent = 'Could not refresh stats.';
+        });
+      });
+
+      const saved = localStorage.getItem('plumber_admin_token');
+      if (saved) adminTokenEl.value = saved;
+      buildSnippet();
+    </script>
+  </body>
+</html>
